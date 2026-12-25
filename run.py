@@ -26,11 +26,18 @@ def call(args, *, cwd=ROOT):
     subprocess.run(cmd,cwd=cwd,env=env,check=True)
 
 def verify_model_hash():
-    """核查历史模型 SHA 与冻结清单绑定关系。"""
+    """核查历史模型 SHA 与冻结清单绑定关系。
+
+    清单里的 SHA 按 LF 换行计算；Windows 检出（core.autocrlf=true）可能把文本
+    转成 CRLF，所以原始字节不匹配时再按 LF 归一化复核一次。
+    """
     model_file=SAT/'health-v2-service/core/models/subsystem-health-model-v6.json'
     plan=json.loads((ROOT/'configs/frozen_140_features.json').read_text('utf-8'))
-    observed=hashlib.sha256(model_file.read_bytes()).hexdigest()
+    raw=model_file.read_bytes()
+    observed=hashlib.sha256(raw).hexdigest()
     expected=plan['freezeSourceSHA256']
+    if observed!=expected:
+        observed=hashlib.sha256(raw.replace(b'\r\n',b'\n')).hexdigest()
     if observed!=expected:raise RuntimeError(f'原始 V6 冻结模型哈希不匹配: {observed} != {expected}')
     print('原始 V6 冻结模型 SHA-256 核验通过:',observed)
 

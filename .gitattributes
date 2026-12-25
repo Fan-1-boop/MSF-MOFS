@@ -1,0 +1,13 @@
+# 统一行尾为 LF，保证冻结哈希文件（模型 JSON、证据 CSV/MD 等）在各平台逐字节一致。
+# 二进制文件不做转换。
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.mat binary
+*.gz binary
+*.npz binary
+*.pkl binary
